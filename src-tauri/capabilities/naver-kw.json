@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "naver-kw",
+  "description": "네이버 키워드 수집용 내부 브라우저 창 — 원격 페이지에서 IPC 허용",
+  "remote": {
+    "urls": ["https://*.naver.com"]
+  },
+  "windows": ["kw-*"],
+  "permissions": ["core:default"]
+}

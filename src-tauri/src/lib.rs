@@ -1,7 +1,6 @@
 #![recursion_limit = "256"]
 
 mod ai;
-mod browser_bridge;
 mod cloudflare;
 mod db;
 mod detail_html;
@@ -18,65 +17,6 @@ use tauri_plugin_updater::UpdaterExt;
 
 pub struct AppState {
     db: Mutex<Connection>,
-}
-
-/// Chrome 확장 설정 화면에서 읽는 로컬 브리지 정보.
-#[tauri::command]
-fn browser_bridge_config(bridge: State<'_, browser_bridge::BrowserBridge>) -> browser_bridge::BrowserBridgeConfig {
-    browser_bridge::BrowserBridgeConfig {
-        endpoint: "ws://127.0.0.1:18765".into(),
-        token: bridge.token().to_string(),
-        connected: bridge.connected(),
-    }
-}
-
-/// 사용자가 앱에서 확장 페어링을 명시적으로 허용한다 (2분 창). 이 시간 안에 붙는 확장만 인증된다.
-#[tauri::command]
-fn browser_bridge_open_pairing(bridge: State<'_, browser_bridge::BrowserBridge>) -> Result<String, String> {
-    let secs = bridge.open_pairing_window();
-    Ok(format!(
-        "{}초 동안 확장 연결을 허용합니다 — 지금 Chrome 확장 팝업에서 [연결]을 눌러 주세요",
-        secs
-    ))
-}
-
-/// 확장에 현재 활성 탭의 상품 수집을 요청한다. 수집 결과는 즉시 원본상품으로 저장된다.
-/// mode: new(기본) | update(전체 갱신, 승인 diff) | price_stock(가격·재고만 — 일일 재수집용)
-#[tauri::command]
-fn browser_collect_active_tab(
-    bridge: State<'_, browser_bridge::BrowserBridge>,
-    mode: Option<String>,
-) -> Result<String, String> {
-    let mode = mode.unwrap_or_else(|| "new".into());
-    if !matches!(mode.as_str(), "new" | "update" | "price_stock") {
-        return Err("허용되지 않은 수집 모드입니다".into());
-    }
-    bridge.send_command(
-        serde_json::json!({ "type": "command", "command": "collect_active_tab", "mode": mode }),
-    )?;
-    Ok("Chrome 확장에 현재 탭 수집을 요청했습니다".into())
-}
-
-/// 앱에서 Chrome 탭을 제어할 때 사용하는 제한된 명령 인터페이스.
-#[tauri::command]
-fn browser_control(
-    bridge: State<'_, browser_bridge::BrowserBridge>,
-    command: String,
-    url: Option<String>,
-) -> Result<String, String> {
-    let command = command.trim();
-    if !matches!(command, "collect_active_tab" | "reload_active_tab" | "navigate_active_tab" | "get_active_tab" | "reload_extension") {
-        return Err("허용되지 않은 브라우저 명령입니다".into());
-    }
-    let url = url.unwrap_or_default().trim().to_string();
-    if command == "navigate_active_tab" {
-        let parsed = reqwest::Url::parse(&url).map_err(|_| "이동 URL 형식이 올바르지 않습니다")?;
-        if !matches!(parsed.scheme(), "https" | "http") {
-            return Err("http/https 주소만 이동할 수 있습니다".into());
-        }
-    }
-    bridge.send_command(serde_json::json!({ "type": "command", "command": command, "url": url }))?;
-    Ok("Chrome 확장에 브라우저 명령을 전달했습니다".into())
 }
 
 /// 공식 안내 링크 허용 목록 (COM-005) — 여기 없는 호스트는 앱이 열지 않는다.
@@ -925,17 +865,12 @@ mod boot_db_tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    /// UT-P0-007 (COM-006): UI 설정 응답에 브리지 페어링 토큰이 실려 나가지 않는다.
+    /// UT-P0-007 (COM-006): UI 설정 응답에 remote 활성 상태가 정확히 실린다.
     #[test]
-    fn settings_view_never_exposes_the_bridge_pairing_token() {
+    fn settings_view_reports_remote_active_state() {
         let mut settings: AppSettings = serde_json::from_str("{}").unwrap();
-        settings.browser_bridge_token = "BRIDGE-SECRET-TOKEN".into();
         settings.image_dir = "/tmp/images".into();
         let view = app_settings_view(&settings, "/data", "/tmp/images", true);
-
-        assert!(view.get("browser_bridge_token").is_none());
-        let text = serde_json::to_string(&view).unwrap();
-        assert!(!text.contains("BRIDGE-SECRET-TOKEN"));
         assert_eq!(view["remote_active"], serde_json::json!(true));
     }
 }
@@ -6597,9 +6532,6 @@ struct AppSettings {
     /// Codex 리즈닝 에포트 (기본값 minimal — 가장 저렴·빠름. minimal/low/medium/high)
     #[serde(default = "default_ai_effort")]
     ai_effort: String,
-    /// Chrome 상품 수집 확장과 최초 1회 페어링하는 영구 토큰
-    #[serde(default)]
-    browser_bridge_token: String,
     /// 도매매(도매꾹 supply) OpenAPI 키 — 위탁 상품 수집용
     #[serde(default)]
     domeme_api_key: String,
@@ -6655,7 +6587,6 @@ fn image_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
 fn system_status(
     app: tauri::AppHandle,
     state: State<AppState>,
-    bridge: State<'_, browser_bridge::BrowserBridge>,
 ) -> Result<serde_json::Value, String> {
     let settings = load_settings(&app);
     let data_dir = app.path().app_data_dir().map(|p| p.display().to_string()).unwrap_or_default();
@@ -6714,7 +6645,6 @@ fn system_status(
     }
 
     // 구동 필수/권장 설정 체크리스트
-    let bridge_connected = bridge.connected();
     let checklist = serde_json::json!([
         {
             "key": "accounts",
@@ -6743,13 +6673,6 @@ fn system_status(
             "ok": !settings.domeme_api_key.trim().is_empty(),
             "detail": "도매매 상품 검색·가져오기에 필요 (위탁 소싱 시)",
             "page": "settings"
-        },
-        {
-            "key": "bridge",
-            "label": "Chrome 수집 확장 연결",
-            "ok": bridge_connected > 0,
-            "detail": "아마존 웹 수집에 필요 (구매대행 소싱 시)",
-            "page": "settings"
         }
     ]);
 
@@ -6777,7 +6700,7 @@ fn system_status(
 /// 자격증명·비밀번호 같은 민감값은 여기서 다루지 않는다(마켓연동 화면에서 직접 입력).
 /// 명령 목록:
 ///   list                                  — 현재 설정 전체(JSON)
-///   set-margin <유형> <퍼센트>            — 유형별 마진% (사입·위탁·리셀·구매대행)
+///   set-margin <유형> <퍼센트>            — 유형별 마진% (사입·위탁)
 ///   set-fee <키> <숫자,목록>              — 배송비 프리셋 (delivery_charge·return_charge 등)
 ///   set-domeme-key <키>                    — 도매매 OpenAPI 키
 ///   set-ai <모델> [에포트]                 — Codex 모델·리즈닝 에포트
@@ -7880,8 +7803,8 @@ async fn app_command(
         }
         "set-margin" => {
             let ptype = arg(0);
-            if !["사입", "위탁", "리셀", "구매대행"].contains(&ptype.as_str()) {
-                return Err("유형은 사입·위탁·리셀·구매대행 중 하나여야 합니다".into());
+            if !["사입", "위탁"].contains(&ptype.as_str()) {
+                return Err("유형은 사입·위탁 중 하나여야 합니다".into());
             }
             let pct: i64 = arg(1).parse().map_err(|_| "마진%는 숫자여야 합니다".to_string())?;
             s.fee_presets.insert(format!("margin_{}", ptype), vec![pct.clamp(0, 500)]);
@@ -7943,10 +7866,9 @@ async fn app_command(
 async fn ai_setup_assist(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
-    bridge: State<'_, browser_bridge::BrowserBridge>,
     request: String,
 ) -> Result<serde_json::Value, String> {
-    let status = system_status(app.clone(), state.clone(), bridge)?;
+    let status = system_status(app.clone(), state.clone())?;
     // 사용자 발화 저장 + 관련 과거 대화(RAG) 조회
     let past = {
         let db = lock_db(&state)?;
@@ -8017,7 +7939,6 @@ async fn ai_setup_assist(
             "ai" => Some(("install_codex", "AI(Codex) 설치")),
             "cloudflare" => Some(("install_wrangler", "Cloudflare wrangler 설치")),
             "domeme" => Some(("open_domeme", "도매매 키 입력·검색")),
-            "bridge" => Some(("connect_chrome", "Chrome 확장 연결")),
             "accounts" => Some(("goto_markets", "마켓 계정 연동")),
             _ => None,
         }
@@ -8219,7 +8140,6 @@ fn save_app_settings(
         migrated_to_remote: prev.migrated_to_remote,
         ai_model: ai_model.map(|m| m.trim().to_string()).unwrap_or(prev.ai_model),
         ai_effort: effort,
-        browser_bridge_token: prev.browser_bridge_token,
         domeme_api_key: domeme_api_key
             .map(|k| k.trim().to_string())
             .unwrap_or(prev.domeme_api_key),
@@ -9641,7 +9561,7 @@ async fn ai_organize_master(
         }
     }
 
-    // ── 적용 4: 상품명 개선(전 유형) — 외국어면 번역, 국내(위탁·리셀)도 키워드 나열이면 정리.
+    // ── 적용 4: 상품명 개선(전 유형) — 외국어면 번역, 국내(위탁)도 키워드 나열이면 정리.
     //    AI가 개선 여지가 있을 때만 name_ko를 채우며, 수집 원문은 registration.source_title로 보존된다.
     let mut new_name = name.clone();
     let mut name_note = "";
@@ -12506,7 +12426,6 @@ pub fn run() {
             };
             // Cloudflare/R2는 선택 설정이다. 미구성 상태에서는 외부 명령이나 로그인을
             // 시도하지 않고 로컬 DB로 시작하며, 사용자가 설정 화면에서 직접 구성한다.
-            let mut settings = settings;
 
             // 원격 동기화 모드에서도 주문 개인정보는 로컬 DB에만 영속 저장한다.
             // R2의 db-live/에는 orders 행을 제거하고 VACUUM한 안전 스냅샷만 저장한다.
@@ -12627,15 +12546,6 @@ pub fn run() {
                 holder: std::sync::Mutex::new(String::new()),
             });
             app.manage(KwInbox::default());
-            if settings.browser_bridge_token.trim().is_empty() {
-                settings.browser_bridge_token = browser_bridge::BrowserBridge::generate_token();
-                store_settings(app.handle(), &settings)
-                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
-            }
-            app.manage(browser_bridge::BrowserBridge::new(
-                settings.browser_bridge_token.clone(),
-            ));
-            browser_bridge::start(app.handle().clone());
 
             // 최초 1회: 기존 로컬 데이터(보관함 이미지·상세이미지)를 서버로 자동 이전
             if remote_active && !settings.migrated_to_remote {
@@ -12966,10 +12876,6 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             list_businesses,
-            browser_bridge_config,
-            browser_collect_active_tab,
-            browser_bridge_open_pairing,
-            browser_control,
             open_external_url,
             open_source_url,
             open_detail_preview,
@@ -13976,7 +13882,7 @@ mod external_link_tests {
         for url in [
             "https://domeggook.com/12345",
             "http://sourcing.example.com/item?id=1",
-            "  https://www.amazon.com/dp/B00TEST  ",
+            "  https://supplier.example.com/item/B00TEST  ",
         ] {
             assert!(allowed_source_url(url).is_ok(), "{url:?}는 허용되어야 한다");
         }

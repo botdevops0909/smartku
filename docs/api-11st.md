@@ -11,7 +11,7 @@
 ### 핵심 필드 (레거시 쿠대 검증 payload 기준)
 | 필드 | 설명 |
 |---|---|
-| abrdBuyPlace | 구매지 (해외구매대행 시 D=해외) |
+| abrdBuyPlace | 구매지 (D=해외) |
 | selMthdCd | 판매방식 (01=고정가) |
 | dispCtgrNo | 전시카테고리번호 (리프) |
 | prdTypCd | 상품유형 (01=신품) |

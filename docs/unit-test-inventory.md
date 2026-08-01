@@ -5,6 +5,7 @@
 - 테스트 기준선: Rust 162개(활성 156, ignored 실계정·진단 6), 본사 Worker 22개, 프런트엔드 19개
 - 2026-07-25 보강: P0 18개 항목 전부 구현, P1 23개·P2 7개 구현 (Rust +70, Worker +3)
 - 2026-07-27 실계정 통합 실행: 라이브 6개 전부 통과, 실제 결함 1건 발견·수정 (11절)
+- 2026-08-01 기능 제거: Chrome 수집 브리지(웹 수집)와 구매대행·리셀 소싱 유형을 삭제하며 관련 테스트(BRG-*)와 항목을 이 문서에서 제거. 쿠팡 해외구매대행 등록(REG-003의 AGENT_BUY 경로)과 그 테스트는 유지
 
 ## 1. 분류와 실행 원칙
 
@@ -62,28 +63,6 @@
 | `market_prices_untouched_when_master_price_same` | 활성 | MST-004 |
 | `category_link_fills_only_missing_side` | 활성 | CAT-003 |
 | `combos_override_derived_combinations` | 활성 | MST-005 |
-
-### 2.3 Chrome 수집 브리지 (`src-tauri/src/browser_bridge.rs`)
-
-| 기존 테스트 | 상태 | 대응 요구사항 |
-|---|---|---|
-| `pairing_closed_by_default` | 활성 | BRG-001 |
-| `active_chrome_sources_are_validated_and_classified` | 활성 | BRG-003 |
-| `source_name_cannot_spoof_an_allowed_host` | 활성 | BRG-003 |
-| `option_merge_keeps_links_and_marks_missing_soldout` | 활성 | BRG-006 |
-| `option_merge_prefers_source_id_and_backfills_it` | 활성 | BRG-006 |
-| `agent_price_conversion_follows_default_rates` | 활성 | ACC-005 |
-| `collected_product_discount_and_shipping_defaults` | 활성 | SRC-001 |
-| `amazon_product_details_deserialize_separately` | 활성 | BRG-003 |
-| `collected_product_confirmed_flag_gates_update` | 활성 | BRG-005 |
-| `collected_sku_is_stable_for_same_source_identity` | 활성 | BRG-004 |
-| `chrome_collection_message_deserializes_for_resale_path` | 활성 | BRG-007 |
-| `update_mode_guards_preserve_existing_on_parse_failure` | 활성 | BRG-005 |
-| `insert_preserves_unknown_stock_sentinel` | 활성 | BRG-005 |
-| `open_pairing_window_opens_then_consume_closes` | 활성 | BRG-001 |
-| `valid_token_hello_is_accepted_regardless_of_pairing` | 활성 | BRG-002 |
-| `wrong_token_and_pair_request_rejected_when_window_closed` | 활성 | BRG-002 |
-| `pair_request_accepted_only_within_open_window` | 활성 | BRG-001, BRG-002 |
 
 ### 2.4 상세 HTML·Cloudflare·본사 세션
 
@@ -195,14 +174,12 @@
 | UT-P0-004 | SYNC-005 | `edit_lease_is_read_only_only_while_another_device_holds_it` | 유효·만료·타 호스트·손상 리스 판정 (`lease_decision`) |
 | UT-P0-005 | SYNC-006 | `newer_remote_generation_blocks_upload_until_received` | 원격 세대 우선 시 업로드 보류 (`upload_gate`) |
 | UT-P0-006 | REC-001 | `backup_validation_rejects_unusable_files_without_touching_anything` | 손상·비스마트쿠·미래 리비전 거부, 검증은 읽기 전용 |
-| UT-P0-007 | COM-006 | `settings_view_never_exposes_the_bridge_pairing_token` | UI 설정 응답에 브리지 토큰 미포함 |
-| UT-P0-008 | BRG-002, BRG-003 | `only_the_exact_extension_origin_completes_the_handshake`, `handshake_accepts_only_valid_token_or_an_open_pairing_window` | Origin 정확 일치만 허용, 토큰·페어링 조합 전수, 페어링 1회 소모 |
+| UT-P0-007 | COM-006 | `settings_view_reports_remote_active_state` | UI 설정 응답의 민감값 미포함·remote 상태 정확성 |
 | UT-P0-009 | REG-004 | `retry_sequence_keeps_one_row_and_never_invents_an_upload_identity` | 실패→성공→실패 시퀀스에서 식별자 불변, 계정별 1행 |
 | UT-P0-010 | REG-003 | `register_preflight_rejects_each_missing_requirement_before_any_request`(naver), `payload_validator_reports_each_missing_required_field`, `payload_validator_enforces_naver_option_rules` | HTTP 전 필수값 오류, 카테고리·이미지·A/S·배송지·옵션 규칙 |
 | UT-P0-011 | REG-003 | `register_preflight_rejects_each_missing_requirement_before_any_request`(coupang) | 업체코드·WING ID·썸네일·최소가·카테고리 형식 |
 | UT-P0-012 | REG-007, ACC-005 | `invalid_rates_keep_base_price_and_result_never_goes_below_ten_won`, `sale_price_boundaries_never_produce_an_invalid_discount` | 잘못된 조정률 무시, 음수·오버플로 없음, 할인가 경계 |
 | UT-P0-013 | MST-003, MST-005 | `saving_one_market_profile_never_touches_the_other_market` | 한 마켓 저장이 반대 마켓 이름·가격·카테고리·옵션을 바꾸지 않음 |
-| UT-P0-014 | MKT-008, BRG-005 | `collected_update_applies_only_valid_fields_and_keeps_user_edits`, `collected_update_fills_an_empty_detail_html` | 유효 필드만 반영, 사용자 상세·마켓 프로필 보존 |
 | UT-P0-015 | AUTH-001, AUTH-003 | `plain_http_remote_addresses_are_always_rejected`, `session_is_saved_privately_or_reported_as_failed`, `public_status_reports_configuration_and_session_state` | 평문 HTTP 거부, 0600 권한, 저장 실패를 성공으로 보고하지 않음 |
 | UT-P0-016 | AUTH-004 | `PaySsam callbacks with a wrong or missing key never touch payment rows`, `a paid payment never regresses on later failed or cancelled callbacks`, `a mismatched callback is recorded as failed and only a correct amount can settle it` | 위조 키·미설정·미존재 결제건 거부, 상태 역행 없음, 한 번만 확정 |
 | UT-P0-017 | AST-003 | `preview_never_changes_data_and_only_apply_updates`, `apply_without_a_search_term_is_refused`, `invalid_batch_arguments_are_rejected_before_any_update`, `applied_batch_commands_write_the_expected_values` | 미리보기 DB 무변경, 검색어 없는 apply 차단, 인자 검증, 적용 결과 |
@@ -290,7 +267,6 @@ Chrome 스모크 검증(실제 `dist/index.html` 로드 + 모의 `__TAURI__`)만
 | E2E-003 | MST-003 | UI/E2E | 원본 편집 스마트스토어↔쿠팡 전환 왕복 시 값 보존 |
 | E2E-004 | REG-001, REG-002 | UI/E2E | 미리보기→계정 선택→등록 확인, 이중 클릭 중복 요청 방지 |
 | E2E-005 | IMG-004 | UI/E2E | 대표·추가·상세 이미지 교체·정렬 후 재조회 동일 |
-| E2E-006 | BRG-001 | UI/E2E | 페어링 창 열기·만료·성공 상태가 UI와 브리지에서 일치 |
 | E2E-007 | SYNC-005 | UI/E2E | 타 컴퓨터 편집 리스 수신 시 쓰기 버튼 비활성 및 안내 |
 | E2E-008 | REC-001 | UI/E2E | 백업 미리보기→확인→복원→화면 재조회 흐름 |
 | E2E-009 | AST-003, AST-005 | UI/E2E | 비서 채팅에서 batch 제안→미리보기 카드→확인 버튼→적용·화면 갱신 |
@@ -376,15 +352,11 @@ cd cloudflare/service-api && npm test && npm run check
 
 `lease_decision` · `boot_apply_decision` · `count_market_credentials` · `upload_gate` ·
 `validate_backup_source` · `app_settings_view` · `save_upload_success_in_db` ·
-`origin_allowed` · `handshake_decision` · `UPDATE_COLLECTED_SQL` ·
 `naver::preflight_register` · `coupang::preflight_register` · `coupang::parse_revenue_entries` ·
 `batch_set_sql` · `apply_option_batch` · `setup_action` ·
 `approved_external_url` · `allowed_source_url` · `daily_backup_key` · `expired_backup_keys` ·
 `detail_html::safe_img_src` · `ai::limit_detail_text`
 
-기존 테스트 중 커맨드 SQL을 복사해 검증하던 `update_mode_guards_preserve_existing_on_parse_failure`와
-브리지 handshake 테스트 3개는 실제 코드(상수·함수)를 직접 호출하도록 바꿨다 —
-복사본이 실제 구현과 어긋나 있던 상태(상세 HTML 가드 조건)를 이번에 확인했다.
 
 ### 10.4 커버리지
 

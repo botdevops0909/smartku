@@ -196,24 +196,6 @@
   }
   header h2 { font-size: clamp(15px, 1.06vw, 20px); font-weight: 700; letter-spacing: -.01em; }
   .header-right { display: flex; gap: 8px; align-items: center; }
-  .collector-launch {
-    height: 42px; display: flex; align-items: center; gap: 9px; padding: 5px 11px 5px 6px;
-    border: 1px solid #45202b; border-radius: 8px; color: #fff; cursor: pointer;
-    background: linear-gradient(180deg, #241117, #171014); font-family: inherit;
-    box-shadow: 0 8px 24px rgba(0,0,0,.46); transition: all .18s;
-  }
-  .collector-launch:hover { transform: translateY(-1px); border-color: var(--accent); }
-  .collector-launch:disabled { opacity: .62; cursor: wait; transform: none; }
-  .collector-launch .collector-logos { display: flex; align-items: center; }
-  .collector-launch .collector-logos img { width: 25px; height: 25px; padding: 2px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
-  .collector-launch .collector-logos img + img { margin-left: -5px; }
-  .collector-launch .collector-copy { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
-  .collector-launch strong { font-size: 11px; letter-spacing: -.02em; }
-  .collector-launch small { margin-top: 2px; color: #b79aa2; font-size: 8px; letter-spacing: .04em; }
-  .collector-launch .collector-dot { width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: #55545b; }
-  .collector-launch.is-connected .collector-dot { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
-  .collector-launch.is-working .collector-dot { background: var(--accent); animation: collector-pulse .8s ease-in-out infinite; }
-  @keyframes collector-pulse { 50% { opacity: .25; transform: scale(.72); } }
   .content { flex: 1; overflow-y: auto; padding: var(--pad); }
 
   /* ── 공통 ────────────────────────────── */
@@ -970,11 +952,6 @@
     <div class="header-title-group"><button type="button" class="btn header-menu-toggle" id="header-menu-toggle" aria-label="메뉴 열기" aria-expanded="false"><span class="header-menu-toggle__bars"><i></i><i></i><i></i></span><span>메뉴</span></button><h2 id="page-title">대시보드</h2></div>
     <div class="header-right">
       <select id="biz-filter" title="사업자 필터"><option value="">전체 사업자</option></select>
-      <button class="collector-launch" id="btn-header-collector" title="현재 Chrome의 Amazon 또는 네이버 상품 상세페이지를 원본상품으로 수집">
-        <span class="collector-logos" aria-hidden="true"><img src="market-amazon.png" alt=""><img src="market-naver.png" alt=""></span>
-        <span class="collector-copy"><strong class="collector-text">Amazon · 네이버 수집</strong><small>구매대행 · 리셀</small></span>
-        <i class="collector-dot" aria-hidden="true"></i>
-      </button>
       <button class="btn" id="btn-ai" title="Codex AI 상태 확인 / 로그인">🤖 AI</button>
       <span id="zoom-ctl" style="display:inline-flex;align-items:center;gap:2px" title="화면 확대·축소 (⌘+ / ⌘− / ⌘0 초기화)">
         <button class="btn" id="btn-zoom-out" aria-label="화면 축소" style="padding-left:9px;padding-right:9px">−</button>
@@ -1002,7 +979,7 @@
             <button class="btn sm" data-assist-quick="네이버 키워드에서 잘 팔릴 상품을 찾아 위탁(도매매)에서 골라줘">🔎 키워드로 위탁 소싱</button>
             <button class="btn sm" data-assist-quick="주문 지금 수집해줘">📥 주문 수집</button>
             <button class="btn sm" data-assist-quick="네이버 쇼핑베스트 인기 키워드 뽑아줘">🔥 인기 키워드</button>
-            <button class="btn sm" data-assist-quick="구매대행 마진을 30%로 바꿔줘">💰 마진 설정</button>
+            <button class="btn sm" data-assist-quick="위탁 마진을 15%로 바꿔줘">💰 마진 설정</button>
             <button class="btn sm" data-assist-quick="구동에 필요한 걸 전부 설치하고 설정해줘">⚙️ 전부 설치·설정</button>
             <button class="btn sm" data-assist-quick="쿠팡 마켓 연동은 어떻게 하나요?">🛒 쿠팡 연동 방법</button>
           </div>
@@ -1090,7 +1067,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <select id="order-status-filter"><option value="">상태 전체</option></select>
               <select id="order-market-filter"><option value="">마켓 전체</option></select>
-              <select id="order-type-filter" title="원본상품에 지정한 상품종류 기준"><option value="">종류 전체</option><option value="사입">사입</option><option value="위탁">위탁</option><option value="리셀">리셀</option><option value="구매대행">구매대행</option><option value="미지정">미지정</option></select>
+              <select id="order-type-filter" title="원본상품에 지정한 상품종류 기준"><option value="">종류 전체</option><option value="사입">사입</option><option value="위탁">위탁</option><option value="미지정">미지정</option></select>
               <input type="text" id="order-search" class="search" placeholder="주문번호·상품·구매자 검색" />
               <button class="btn primary" id="btn-collect">⬇ 주문수집</button>
               <button class="btn" id="btn-auto-sync-toggle" title="켜져 있으면 5분마다 주문·CS 문의 API를 자동 수집하고, 신규 판매분은 원본 재고 차감 + 다른 마켓 재고 반영까지 자동으로 처리합니다">⏱ 자동 동기화</button>
@@ -1190,7 +1167,7 @@
                 <option value="">배포 전체</option><option value="스마트스토어">스스 배포됨</option><option value="쿠팡">쿠팡 배포됨</option><option value="_none">미배포</option>
               </select>
               <select id="master-type-filter" aria-label="소싱 유형 필터" style="font-size:12px">
-                <option value="">유형 전체</option><option value="사입">사입</option><option value="위탁">위탁</option><option value="리셀">리셀</option><option value="구매대행">구매대행</option>
+                <option value="">유형 전체</option><option value="사입">사입</option><option value="위탁">위탁</option>
               </select>
               <select id="master-cat-filter" aria-label="카테고리 필터" style="font-size:12px">
                 <option value="">카테고리 전체</option><option value="_none">카테고리 미지정</option>
@@ -1219,10 +1196,8 @@
               <button type="button" class="btn sm" id="btn-auto-categorize">카테고리·옵션 자동설정</button>
               <button type="button" class="btn sm" id="btn-clean-all-html">상세 정리·R2 변환</button>
               <button type="button" class="btn primary sm" id="open-add-master">새 원본상품</button>
-              <!-- 소싱 버튼(Amazon·네이버·도매매)은 헤더 수집 버튼·AI 작업실로 대체 — 툴바에서 제거 -->
+              <!-- 소싱 버튼(도매매)은 AI 작업실로 대체 — 툴바에서 제거 -->
               <div class="sourcing-launches" aria-label="공식 소싱처" style="display:none">
-                <button type="button" class="btn source-launch" id="btn-source-amazon" title="현재 Chrome의 Amazon 상품 상세페이지를 구매대행 원본상품으로 수집"><img src="market-amazon.png" alt=""><strong>Amazon</strong><small>구매대행</small></button>
-                <button type="button" class="btn source-launch" id="btn-source-naver" title="현재 Chrome의 네이버 쇼핑·스마트스토어 상품 상세페이지를 리셀 원본상품으로 수집"><img src="market-naver.png" alt=""><strong>네이버</strong><small>리셀</small></button>
                 <button type="button" class="btn source-launch" id="open-domeme" title="도매매 OpenAPI로 위탁 상품을 검색해 가져옵니다 (설정에 API 키 필요)"><img src="market-domeme.png" alt=""><strong>도매매</strong><small>위탁</small></button>
               </div>
             </div>
@@ -1526,28 +1501,13 @@
         </div>
       </div>
       <div class="card" style="margin-bottom:18px">
-        <div class="card-head"><h3>🌐 Chrome 상품 수집 브리지 <span class="sub">— Amazon 구매대행·네이버 리셀 상품을 원본상품으로 등록</span></h3></div>
+        <div class="card-head"><h3>🌐 도매매 수집 <span class="sub">— 위탁 상품을 원본상품으로 등록</span></h3></div>
         <div style="display:flex;flex-direction:column;gap:10px;padding:16px">
-          <div class="sub" style="font-size:11px">Chrome 확장 프로그램을 <code>browser-extension</code> 폴더에서 로드한 뒤, 아래 주소와 토큰을 확장 팝업에 저장하세요. 상품 수집은 Amazon과 네이버 상세페이지만 활성화되며 브리지는 이 컴퓨터(127.0.0.1)에서만 동작합니다.</div>
           <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
-            <span style="display:flex;flex-direction:column;gap:4px;min-width:240px;flex:1"><label class="sub">WebSocket 주소</label><input id="browser-bridge-endpoint" readonly style="font-size:12px" /></span>
-            <span style="display:flex;flex-direction:column;gap:4px;min-width:260px;flex:2"><label class="sub">브리지 토큰</label><input id="browser-bridge-token" readonly style="font-size:12px" /></span>
             <span style="display:flex;flex-direction:column;gap:4px;min-width:260px;flex:2"><label class="sub">도매매 OpenAPI 키 (위탁 수집)</label><input id="domeme-api-key" placeholder="도매꾹 OpenAPI에서 발급한 aid 키" style="font-size:12px" /></span>
             <button type="button" class="btn sm" id="btn-domeme-key-save" style="align-self:flex-end">도매매 키 저장</button>
-            <span style="display:flex;flex-direction:column;gap:4px;min-width:280px;flex:2">
-              <label class="sub">수집 자동화 — Chrome·도매매 수집 직후 (전 소싱 유형)</label>
-              <select id="collect-automation" style="font-size:12px" title="수집이 저장된 직후 어디까지 자동으로 진행할지 선택합니다">
-                <option value="off">끔 — 수집만 하고 멈춤</option>
-                <option value="ai">AI 상품화까지 (권장) — 상품명·썸네일·상세를 완성도 있게 만든 뒤 멈춤, 업로드는 검토 후 직접</option>
-                <option value="upload">업로드까지 — AI 없이 연결 마켓에 바로 업로드</option>
-                <option value="ai_upload">전자동 — AI 상품화 후 업로드까지</option>
-              </select>
-            </span>
-            <button class="btn sm" id="btn-copy-browser-bridge">복사</button>
-            <button class="btn sm" id="btn-bridge-pair" title="확장을 처음 연결하거나 다시 연결할 때 누르세요. 2분 동안만 새 확장 연결을 허용합니다.">🔗 확장 연결 허용</button>
-            <button class="btn sm primary" id="btn-browser-collect">현재 Amazon·네이버 탭 수집</button>
           </div>
-          <div class="sub" id="browser-bridge-status" style="font-size:11px"></div>
+          <div class="sub" style="font-size:11px">가져오기 창에서 AI 상품화·자동 업로드 여부를 선택할 수 있습니다.</div>
         </div>
       </div>
       <div class="card" style="margin-bottom:18px">
@@ -1610,14 +1570,6 @@
             <span style="display:flex;flex-direction:column;gap:4px">
               <label class="sub">기본 마진% — 위탁</label>
               <input type="text" id="fee-preset-margin_위탁" placeholder="예: 15" style="font-size:12px" />
-            </span>
-            <span style="display:flex;flex-direction:column;gap:4px">
-              <label class="sub">기본 마진% — 리셀</label>
-              <input type="text" id="fee-preset-margin_리셀" placeholder="예: 20" style="font-size:12px" />
-            </span>
-            <span style="display:flex;flex-direction:column;gap:4px">
-              <label class="sub">기본 마진% — 구매대행 (외화 수집 자동 환산에도 적용)</label>
-              <input type="text" id="fee-preset-margin_구매대행" placeholder="예: 30" style="font-size:12px" />
             </span>
             <span style="display:flex;flex-direction:column;gap:4px">
               <label class="sub">브랜드 (쉼표로 구분)</label>
@@ -2474,16 +2426,6 @@
         toast("⚠ " + (od.market || "마켓") + " 옵션 변경: " + d);
       });
     });
-    /* 수집 완료 → 자동화 큐. 아마존은 수집 상세정보를 이미지형 상세로 반드시 가공한다. */
-    tauri.event.listen("product-collected", function (ev) {
-      var payload = ev && ev.payload || {};
-      var cMid = Number(payload.master_id);
-      if (!cMid) return;
-      if (payload.force_ai_detail) autoCollectForceAi[cMid] = true;
-      if (collectAutomationMode() === "off" && !payload.force_ai_detail) return;
-      autoCollectQueue.push(cMid);
-      setTimeout(drainAutoCollect, 1500);
-    });
     /* 업로드 진행 단계 — 오른쪽 검증 패널 상단에 실시간 표시 */
     tauri.event.listen("upload-progress", function (ev) {
       var p = ev.payload || {};
@@ -2558,9 +2500,9 @@
       ["return_charge", "반품배송비 원", "text", "2500"],
       ["exchange_charge", "교환배송비 원", "text", "5000"],
       ["coupang_auto_return_max", "반품비 자동 최대 계산", "select", "N", [["N", "안 함 (입력값 그대로)"], ["Y", "자동 (규정 내 최대값으로 입력)"]]],
-      ["outbound_days", "출고 소요일", "select", "2", [["1", "1일"], ["2", "2일 (기본)"], ["3", "3일"], ["5", "5일"], ["7", "7일"], ["15", "15일 (구매대행)"]]],
-      ["overseas_purchase", "해외구매대행", "select", "N", [["N", "아니오 (국내)"], ["Y", "예 (구매대행)"]]],
-      ["invoice_url", "인보이스 영수증 URL (구매대행 구비서류)", "text", ""],
+      ["outbound_days", "출고 소요일", "select", "2", [["1", "1일"], ["2", "2일 (기본)"], ["3", "3일"], ["5", "5일"], ["7", "7일"], ["15", "15일 (해외구매대행)"]]],
+      ["overseas_purchase", "해외구매대행", "select", "N", [["N", "아니오 (국내)"], ["Y", "예 (해외구매대행)"]]],
+      ["invoice_url", "인보이스 영수증 URL (해외구매대행 구비서류)", "text", ""],
       ["no_union_delivery", "묶음배송", "select", "N", [["N", "묶음배송 함 (기본)"], ["Y", "묶음배송 안 함"]]],
       ["price_adjust_direction", "판매가 조정 방향", "select", "minus", [["minus", "− 할인 (기준가에서 차감)"], ["plus", "+ 할증 (기준가에 가산)"]]],
       ["discount_rate", "판매가 조정률 %", "text", "0"]
@@ -3283,18 +3225,8 @@
     var channel = m.source_channel || m.source_market || "";
     var srcUrl = (m.source_url || "").trim();
     /* 소싱처 사이트 이름 — 채널명을 사람이 읽는 사이트명으로 */
-    var SITE_LABELS = { "Amazon": "아마존", "AliExpress": "알리익스프레스", "타오바오": "타오바오",
-      "1688": "1688", "Temu": "테무", "도매매": "도매매", "도매꾹": "도매꾹" };
+    var SITE_LABELS = { "도매매": "도매매", "도매꾹": "도매꾹" };
     var siteName = SITE_LABELS[channel] || channel || "웹";
-    if (type === "chrome_crawl") {
-      var inner = '🌐 ' + esc(siteName);
-      var style = 'color:#a78bfa;border:1px solid #a78bfa';
-      var tip = siteName + '에서 Chrome 확장으로 수집한 상품입니다';
-      if (srcUrl) {
-        return '<a href="#" data-source-open="' + esc(srcUrl) + '" class="badge" style="' + style + ';cursor:pointer;text-decoration:none" title="' + tip + ' — 클릭하면 출처 페이지로 이동">' + inner + '</a>';
-      }
-      return '<span class="badge" style="' + style + '" title="' + tip + '">' + inner + '</span>';
-    }
     if (type === "market_api") {
       /* 로고가 있는 마켓(스스·쿠팡)은 아이콘, 없는 소싱처(도매매 등)는 사이트명 배지 */
       var body = (typeof MARKET_LOGOS !== "undefined" && MARKET_LOGOS[channel])
@@ -4004,14 +3936,13 @@
       targetAcctOptionsHtml("쿠팡", tBiz, mrv("target_coupang_account_id")) + "</select>" +
       '<span class="sub" style="font-size:11px">실시간 검증·업로드 전문이 이 계정 기준으로 구성됩니다</span></div>';
   }
-  /* 📦 상품종류·소싱 바 — 종류(사입/위탁/리셀/구매대행) + 소싱처 URL + 원가(원화·외화) */
-  var PRODUCT_TYPES = ["사입", "위탁", "리셀", "구매대행"];
-  var PRODUCT_TYPE_COLORS = { "사입": "#60a5fa", "위탁": "#34d399", "리셀": "#a78bfa", "구매대행": "#fb923c" };
-  var COST_CURRENCIES = ["KRW", "CNY", "USD", "JPY", "EUR"];
+  /* 📦 상품종류·소싱 바 — 종류(사입/위탁) + 소싱처 URL + 원가(원화) */
+  var PRODUCT_TYPES = ["사입", "위탁"];
+  var PRODUCT_TYPE_COLORS = { "사입": "#60a5fa", "위탁": "#34d399" };
   function productTypeBadge(t) {
     if (!t) {
       /* 종류를 모르는 상품은 명시적으로 '미지정' — 편집에서 종류를 고르면 색 배지로 바뀝니다 */
-      return '<span class="badge" style="border:1px solid var(--border);color:var(--text-sub)" title="상품종류 미지정 — 편집에서 사입/위탁/리셀/구매대행 중 선택하세요">미지정</span>';
+      return '<span class="badge" style="border:1px solid var(--border);color:var(--text-sub)" title="상품종류 미지정 — 편집에서 사입/위탁 중 선택하세요">미지정</span>';
     }
     var c = PRODUCT_TYPE_COLORS[t] || "#60a5fa";
     return '<span class="badge" style="border:1px solid ' + c + ';color:' + c + ';background:color-mix(in srgb, ' + c + ' 12%, transparent)">' + esc(t) + "</span>";
@@ -4042,19 +3973,11 @@
       '<input data-reg="source_url" type="text" placeholder="https:// 원 소싱처 링크" value="' + esc(mrv("source_url")) + '" style="flex:1;min-width:180px;font-size:12px" />' +
       '<button class="btn sm" type="button" data-open-source title="소싱처 링크를 브라우저에서 엽니다">🔗 열기</button>' +
       '<span class="sub" style="font-size:11.5px">원가</span>' +
-      '<input data-reg="cost_price" type="number" min="0" step="0.01" placeholder="원가" value="' + esc(mrv("cost_price")) + '" style="width:100px;font-size:12px" title="상품 1개 원가 — 원화면 KRW, 외화면 통화를 선택하세요" />' +
-      '<select data-reg="cost_currency" style="font-size:12px">' +
-      COST_CURRENCIES.map(function (c) {
-        return '<option value="' + c + '"' + ((mrv("cost_currency") || "KRW") === c ? " selected" : "") + ">" + c + "</option>";
-      }).join("") + "</select>" +
-      '<span class="sub" style="font-size:11.5px">환율</span>' +
-      '<input data-reg="agent_exchange_rate" type="number" min="0" step="0.01" placeholder="자동" value="' + esc(mrv("agent_exchange_rate")) + '" style="width:74px;font-size:12px" title="비우면 통화별 기본 환율(USD 1400 등)을 사용합니다" />' +
+      '<input data-reg="cost_price" type="number" min="0" step="0.01" placeholder="원가" value="' + esc(mrv("cost_price")) + '" style="width:100px;font-size:12px" title="상품 1개 원가 (원화)" />' +
       '<span class="sub" style="font-size:11.5px">마진%</span>' +
-      '<input data-reg="agent_margin_pct" type="number" min="0" step="1" placeholder="30" value="' + esc(mrv("agent_margin_pct")) + '" style="width:54px;font-size:12px" />' +
-      '<span class="sub" style="font-size:11.5px">국제배송</span>' +
-      '<input data-reg="agent_intl_ship" type="number" min="0" step="100" placeholder="0" value="' + esc(mrv("agent_intl_ship")) + '" style="width:74px;font-size:12px" title="상품 1개당 국제배송비 (원화)" />' +
-      '<button class="btn sm" type="button" data-agent-calc title="판매가 = (원가×환율 + 국제배송비) × (1+마진%) — 100원 단위 올림으로 원본 가격 칸에 반영">💱 판매가 계산</button>' +
-      '<button class="btn sm primary" type="button" data-agent-pipeline="' + m.id + '" title="모든 소싱 유형(구매대행·리셀·위탁·사입) 공용 — ① 상품명·옵션 한국어 번역(외국어일 때) + 이미지 정리 ② AI 규격 썸네일(흰 배경·글자 제거) ③ 마케팅 상세페이지 새로 생성·저장">🛬 AI 상품화</button></div>';
+      '<input data-reg="agent_margin_pct" type="number" min="0" step="1" placeholder="15" value="' + esc(mrv("agent_margin_pct")) + '" style="width:54px;font-size:12px" />' +
+      '<button class="btn sm" type="button" data-agent-calc title="판매가 = 원가 × (1+마진%) — 100원 단위 올림으로 원본 가격 칸에 반영">💱 판매가 계산</button>' +
+      '<button class="btn sm primary" type="button" data-agent-pipeline="' + m.id + '" title="모든 소싱 유형(위탁·사입) 공용 — ① 상품명·옵션 한국어 번역(외국어일 때) + 이미지 정리 ② AI 규격 썸네일(흰 배경·글자 제거) ③ 마케팅 상세페이지 새로 생성·저장">🛬 AI 상품화</button></div>';
   }
 
   /* 사업자를 바꾸면 그 사업자의 계정만 목록에 남긴다 */
@@ -7582,7 +7505,7 @@
       return '<span style="font-size:12px">' + badge(st) + " " + statusCounts[st] + "건</span>";
     }).join("") || '<span class="sub" style="font-size:12px">주문이 없습니다</span>';
 
-    /* 상품종류별 매출 (원본상품의 종류 매핑 기준 — 사입/위탁/리셀/구매대행) */
+    /* 상품종류별 매출 (원본상품의 종류 매핑 기준 — 사입/위탁) */
     var typeMap = masterTypeMap();
     var typeSums = {};
     valid.forEach(function (o) {
@@ -7621,7 +7544,7 @@
     }).join("") || '<tr><td colspan="5" class="empty">최근 90일 판매 데이터가 없습니다</td></tr>';
   }
 
-  /* 주문 상품명 → 원본상품의 상품종류 매핑 (사입/위탁/리셀/구매대행) */
+  /* 주문 상품명 → 원본상품의 상품종류 매핑 (사입/위탁) */
   function masterTypeMap() {
     var map = {};
     (state.masters || []).forEach(function (m) {
@@ -8338,7 +8261,7 @@
   }
   var assistActionLabels = {
     goto_markets: "마켓연동 화면 열기", goto_settings: "설정 화면 열기",
-    connect_chrome: "설정에서 Chrome 확장", open_domeme: "도매매 창 열기"
+    open_domeme: "도매매 창 열기"
   };
   function openSidePanel(title, html) {
     var side = document.getElementById("dash-side");
@@ -8476,20 +8399,12 @@
           var kw = (q.best_keywords || []).map(function (x, i) { return '<span class="badge" style="border:1px solid var(--border);margin:2px">' + (i + 1) + ". " + esc(x.keyword) + "</span>"; }).join(" ");
           openSidePanel("네이버 쇼핑베스트 인기 키워드", '<div class="sub" style="margin-bottom:8px">' + (q.best_keywords || []).length + "개</div><div style=\"display:flex;flex-wrap:wrap;gap:2px\">" + (kw || '<span class="sub">수집된 키워드가 없습니다</span>') + "</div>");
         });
-      }).catch(function (err) { assistPush("ai", "❌ 쇼핑베스트 수집 실패: " + esc(String(err)) + " — 크롬 확장으로도 시도할 수 있습니다"); });
-      return;
-    }
-    /* 현재 Chrome 탭 상품 수집 */
-    if (key === "collect_web") {
-      invoke("browser_collect_active_tab", { mode: "new" })
-        .then(function (m) { assistPush("ai", "🌐 " + esc(String(m)) + " — 저장되면 자동화 설정에 따라 처리됩니다"); })
-        .catch(function (err) { assistPush("ai", "❌ " + esc(String(err))); });
+      }).catch(function (err) { assistPush("ai", "❌ 쇼핑베스트 수집 실패: " + esc(String(err))); });
       return;
     }
     /* 페이지 이동류는 프론트에서, 설치류는 백엔드에서 */
     if (key === "goto_markets") { document.querySelector('.nav-item[data-page="markets"]').click(); return; }
     if (key === "goto_settings") { document.querySelector('.nav-item[data-page="settings"]').click(); return; }
-    if (key === "connect_chrome") { document.querySelector('.nav-item[data-page="settings"]').click(); toast("설정 하단의 Chrome 수집 브리지에서 확장을 연결하세요"); return; }
     if (key === "open_domeme") { document.querySelector('.nav-item[data-page="products"]').click(); setTimeout(function () { document.getElementById("open-domeme").click(); }, 300); return; }
     if (btn) { btn.disabled = true; btn.textContent = "실행 중…"; }
     invoke("ai_setup_run", { key: key }).then(function (msg) {
@@ -8868,7 +8783,6 @@
   });
 
   /* ── 주문 자동수집 — 공식 API(연동 계정)로 앱 시작 시·10분마다·연동 직후 자동 실행. ── */
-  var bridgeConnected = false;
   var autoCollectBusy = false;
   function autoCollectOrders(notify) {
     var hasApiAcct = (state.accounts || []).some(function (a) { return a.connected; });
@@ -9121,31 +9035,25 @@
       }, "한 번 더 누르면 AI 상품화 시작 (번역+썸네일+상세, 수 분 소요)");
       return true;
     }
-    /* 구매대행 판매가 계산 — (원가×환율 + 국제배송) × (1+마진%) → 100원 단위 올림 */
+    /* 판매가 계산 — 원가 × (1+마진%) → 100원 단위 올림 */
     var agentCalc = e.target.closest("button[data-agent-calc]");
     if (agentCalc) {
       var acRow = agentCalc.closest("[data-master-row]");
       if (acRow) {
         var acVal = function (sel) { var el = acRow.querySelector(sel); return el ? Number(el.value) || 0 : 0; };
         var acCost = acVal('[data-reg="cost_price"]');
-        var acCur = (acRow.querySelector('[data-reg="cost_currency"]') || {}).value || "KRW";
-        var AGENT_DEFAULT_RATES = { KRW: 1, USD: 1400, EUR: 1550, JPY: 9.5, CNY: 195 };
-        var acRate = acVal('[data-reg="agent_exchange_rate"]') || AGENT_DEFAULT_RATES[acCur] || 1;
         var acTypeEl = acRow.querySelector('select[data-reg="product_type"]');
-        var acTypeMargin = marginForType(acTypeEl && acTypeEl.value ? acTypeEl.value : "구매대행");
+        var acTypeMargin = marginForType(acTypeEl && acTypeEl.value ? acTypeEl.value : "위탁");
         var acMarginEl = acRow.querySelector('[data-reg="agent_margin_pct"]');
         var acMargin = acMarginEl && acMarginEl.value !== "" ? Number(acMarginEl.value) || 0 : acTypeMargin;
-        var acShip = acVal('[data-reg="agent_intl_ship"]');
         if (!acCost) { toast("원가를 먼저 입력하세요 (소싱 정보의 원가 칸)"); return true; }
-        var acPrice = Math.ceil((acCost * acRate + acShip) * (1 + acMargin / 100) / 100) * 100;
+        var acPrice = Math.ceil(acCost * (1 + acMargin / 100) / 100) * 100;
         var acPriceInput = acRow.querySelector('[data-mfield="price"]');
         if (acPriceInput) {
           acPriceInput.value = acPrice;
           acPriceInput.dispatchEvent(new Event("input", { bubbles: true }));
         }
-        var acRateEl = acRow.querySelector('[data-reg="agent_exchange_rate"]');
-        if (acRateEl && !acRateEl.value) acRateEl.value = acRate;
-        toast("💱 판매가 " + won(acPrice) + " = (원가 " + acCost + " " + acCur + " × " + acRate + (acShip ? " + 배송 " + acShip : "") + ") × 마진 " + acMargin + "% — 자동 저장됩니다");
+        toast("💱 판매가 " + won(acPrice) + " = 원가 " + acCost + "원 × 마진 " + acMargin + "% — 자동 저장됩니다");
       }
       return true;
     }
@@ -9713,13 +9621,13 @@
   }
   /* 배송비 등 숫자 필드의 최근값 datalist 옵션 */
   var RECENT_FEE_KEYS = ["delivery_charge", "free_ship_over_amount", "return_charge", "exchange_charge",
-    "margin_사입", "margin_위탁", "margin_리셀", "margin_구매대행"];
+    "margin_사입", "margin_위탁"];
   /* 유형별 기본 마진% — 설정(fee_presets) 첫 값 우선, 없으면 내장 기본값 */
-  var TYPE_MARGIN_DEFAULTS = { "사입": 25, "위탁": 15, "리셀": 20, "구매대행": 30 };
+  var TYPE_MARGIN_DEFAULTS = { "사입": 25, "위탁": 15 };
   function marginForType(t) {
     var preset = FEE_PRESETS["margin_" + t];
     if (preset && preset.length && isFinite(preset[0])) return Number(preset[0]);
-    return TYPE_MARGIN_DEFAULTS[t] != null ? TYPE_MARGIN_DEFAULTS[t] : 30;
+    return TYPE_MARGIN_DEFAULTS[t] != null ? TYPE_MARGIN_DEFAULTS[t] : 15;
   }
   document.addEventListener("change", function (e) {
     var t = e.target;
@@ -11670,17 +11578,6 @@
         " · 앱 v" + (s.app_version || "?") + " · DB 스키마 r" + (s.schema_revision || "?") +
         " (마이그레이션·원격 적용 전 자동 백업: backups/)";
     }).catch(function () {});
-    invoke("browser_bridge_config").then(function (bridge) {
-      bridgeConnected = Number(bridge.connected || 0) > 0;
-      document.getElementById("browser-bridge-endpoint").value = bridge.endpoint || "";
-      document.getElementById("browser-bridge-token").value = bridge.token || "";
-      document.getElementById("btn-header-collector").classList.toggle("is-connected", Number(bridge.connected || 0) > 0);
-      document.getElementById("browser-bridge-status").textContent = bridge.connected
-        ? "✓ Chrome 확장 " + bridge.connected + "개 연결됨 — Amazon·네이버 상품 수집과 주문 수집을 사용할 수 있습니다"
-        : "Chrome 확장이 아직 연결되지 않았습니다. Amazon·네이버 상품 수집을 사용하려면 확장 팝업에 위 정보를 저장하세요.";
-    }).catch(function (err) {
-      document.getElementById("browser-bridge-status").textContent = "브리지 상태 확인 실패: " + err;
-    });
   }
   /* ── 수집 자동화 공용 체인 — (AI 상품화) → 연결 계정 전부에 업로드. 상품별 순차 처리 ── */
   function autoProcessMasters(ids, opts) {
@@ -11730,44 +11627,6 @@
     });
     return chain.then(function () { return { ok: okUp, fail: failUp }; });
   }
-  /* 수집 즉시 자동화 — Chrome 확장/도매매로 수집되면 (AI 상품화 →) 업로드까지 자동 진행 */
-  var autoCollectQueue = [];
-  var autoCollectForceAi = {};
-  var autoCollectBusy = false;
-  function drainAutoCollect() {
-    if (autoCollectBusy || !autoCollectQueue.length) return;
-    var mode = collectAutomationMode();
-    var batch = autoCollectQueue.splice(0, autoCollectQueue.length);
-    var forcedAi = {};
-    batch.forEach(function (mid) {
-      if (autoCollectForceAi[mid]) forcedAi[mid] = true;
-      delete autoCollectForceAi[mid];
-    });
-    var configuredAi = mode === "ai" || mode === "ai_upload";
-    var useAi = configuredAi || Object.keys(forcedAi).length > 0;
-    if (mode === "off" && !useAi) return;
-    autoCollectBusy = true;
-    var useUpload = mode === "upload" || mode === "ai_upload";
-    toast("🤖 수집 자동화 시작 — " + batch.length + "건 (" + (useAi ? "AI 상품화" : "") + (useAi && useUpload ? " + " : "") + (useUpload ? "업로드" : useAi ? "까지, 업로드는 검토 후 직접" : "") + ")");
-    loadAll().then(function () {
-      return autoProcessMasters(batch, {
-        ai: function (mid) { return configuredAi || Boolean(forcedAi[mid]); },
-        upload: useUpload
-      });
-    }).then(function (r) {
-      toast(useUpload
-        ? "🚀 수집 자동화 완료 — 업로드 성공 " + r.ok + " · 실패 " + r.fail
-        : "🤖 AI 상품화 완료 — 업로드 직전 상태입니다. 검토 후 [업로드]를 눌러 배포하세요");
-      return loadAll();
-    }).catch(function () {}).finally(function () {
-      autoCollectBusy = false;
-      setTimeout(drainAutoCollect, 500);
-    });
-  }
-
-  document.getElementById('btn-source-amazon')?.addEventListener('click', e => runBrowserCollection(e.currentTarget));
-  document.getElementById('btn-source-naver')?.addEventListener('click', e => runBrowserCollection(e.currentTarget));
-
   /* ── 도매매 수집 (OpenAPI, 위탁) — 검색 → 선택 가져오기 → (선택) AI 상품화·자동 업로드 ── */
   document.getElementById("open-domeme").addEventListener("click", function () {
     document.getElementById("domeme-modal").classList.add("open");
@@ -11924,32 +11783,12 @@
   document.getElementById("domeme-sync-btn").addEventListener("click", function () { domemeSyncStock(true); });
   /* 30분마다 자동 — 키 미설정/도매매 상품 없음이면 명령이 조용히 거부·빈 결과라 부담 없다 */
   setInterval(function () { domemeSyncStock(false); }, 30 * 60 * 1000);
-  /* ── 일일 소싱 동기화 (1일 1회) — 도매매(재고·가격·옵션) + 웹 수집 상품 재수집(가격·재고, Chrome 브리지) ── */
+  /* ── 일일 소싱 동기화 (1일 1회) — 도매매(재고·가격·옵션) ── */
   function dailySourcingSync() {
     var today = new Date().toISOString().slice(0, 10);
     if (localStorage.getItem("dta_daily_sync_date") === today) return;
     localStorage.setItem("dta_daily_sync_date", today);
     domemeSyncStock(false);
-    if (!bridgeConnected) return;
-    var webMasters = (state.masters || []).filter(function (m) {
-      return (m.registration || {}).source_url && /^WEB-/.test(m.sku || "");
-    }).slice(0, 200);
-    if (!webMasters.length) return;
-    toast("🌐 웹 수집 상품 일일 재수집 시작 — " + webMasters.length + "건 (가격·재고·품절, Chrome 탭 사용)");
-    var chain = Promise.resolve();
-    webMasters.forEach(function (m) {
-      chain = chain.then(function () {
-        return invoke("browser_control", { command: "navigate_active_tab", url: m.registration.source_url })
-          .then(function () { return new Promise(function (res) { setTimeout(res, 6000); }); })
-          .then(function () { return invoke("browser_collect_active_tab", { mode: "price_stock" }); })
-          .then(function () { return new Promise(function (res) { setTimeout(res, 5000); }); })
-          .catch(function () {});
-      });
-    });
-    chain.then(function () {
-      toast("🌐 일일 재수집 요청 완료 — 결과는 수집 브리지가 순차 저장·반영합니다");
-      return loadAll();
-    });
   }
   setInterval(dailySourcingSync, 60 * 60 * 1000);
   setTimeout(dailySourcingSync, 90 * 1000);
@@ -11960,28 +11799,6 @@
     }).then(function () { toast("✅ 도매매 API 키가 저장되었습니다"); })
       .catch(function (err) { toast("❌ " + err); });
   });
-  /* 수집 자동화 모드 — 이 컴퓨터에 저장. off | ai(업로드 직전까지) | upload | ai_upload(전자동) */
-  function collectAutomationMode() {
-    var v = localStorage.getItem("dta_collect_automation");
-    if (v) return v;
-    /* 구버전 체크박스 설정 이관 */
-    var oldUp = localStorage.getItem("dta_auto_upload_on_collect") === "1";
-    var oldAi = localStorage.getItem("dta_auto_ai_on_collect") === "1";
-    if (oldUp) return oldAi ? "ai_upload" : "upload";
-    /* 기본값: AI 상품화까지 — 해외 수집 상품이 영어 그대로 남지 않도록 번역·상품명을 자동 진행 (업로드는 검토 후 직접) */
-    return "ai";
-  }
-  (function () {
-    var sel = document.getElementById("collect-automation");
-    if (!sel) return;
-    sel.value = collectAutomationMode();
-    sel.addEventListener("change", function () {
-      localStorage.setItem("dta_collect_automation", sel.value);
-      var names = { off: "끔 — 수집만", ai: "AI 상품화까지 (업로드 직전에서 멈춤)", upload: "업로드까지 (AI 없이)", ai_upload: "전자동 (AI 상품화 + 업로드)" };
-      toast("✅ 수집 자동화: " + (names[sel.value] || sel.value));
-    });
-  })();
-
   loadAppSettings();
   document.getElementById("btn-ai-save").addEventListener("click", function () {
     invoke("save_app_settings", {
@@ -12067,50 +11884,6 @@
       loadAppSettings();
     }).catch(function (err) { toast("❌ " + err); });
   });
-  document.getElementById("btn-copy-browser-bridge").addEventListener("click", function () {
-    var text = document.getElementById("browser-bridge-endpoint").value + "\n" + document.getElementById("browser-bridge-token").value;
-    navigator.clipboard.writeText(text).then(function () { toast("WebSocket 주소와 토큰을 복사했습니다"); })
-      .catch(function () { toast("복사 권한이 없습니다. 주소와 토큰을 직접 복사해 주세요."); });
-  });
-  function runBrowserCollection(btn) {
-    btn.disabled = true;
-    btn.classList.add("is-working");
-    var label = btn.querySelector(".collector-text") || btn.querySelector("strong");
-    var oldText = label ? label.textContent : btn.textContent;
-    if (label) label.textContent = "수집 준비 중…";
-    else btn.textContent = "상세페이지 로딩 중…";
-    invoke("browser_collect_active_tab").then(function (msg) { toast("✓ " + msg + " — Amazon·네이버 상세페이지 자동 스크롤 후 저장됩니다"); })
-      .catch(function (err) { toast("수집 요청 실패: " + err); })
-      .finally(function () {
-        btn.disabled = false;
-        btn.classList.remove("is-working");
-        if (label) label.textContent = oldText;
-        else btn.textContent = oldText;
-      });
-  }
-  document.getElementById("btn-browser-collect").addEventListener("click", function () { runBrowserCollection(this); });
-  document.getElementById("btn-header-collector").addEventListener("click", function () { runBrowserCollection(this); });
-  document.getElementById("btn-bridge-pair").addEventListener("click", function () {
-    var btn = this;
-    btn.disabled = true;
-    invoke("browser_bridge_open_pairing").then(function (msg) {
-      toast("🔗 " + msg);
-      document.getElementById("browser-bridge-status").textContent = msg;
-    }).catch(function (err) {
-      toast("❌ " + err);
-    }).finally(function () { btn.disabled = false; });
-  });
-  if (tauri.event && tauri.event.listen) {
-    tauri.event.listen("browser-bridge-status", function (event) {
-      bridgeConnected = Number(event.payload || 0) > 0;
-      document.getElementById("btn-header-collector").classList.toggle("is-connected", Number(event.payload || 0) > 0);
-      loadAppSettings();
-    });
-    tauri.event.listen("browser-product-collected", function () {
-      toast("✓ Chrome 수집 상품이 신규 원본상품으로 등록되었습니다");
-      loadAll();
-    });
-  }
   var cfUseWrangler = false;
   var savedImageDir = "";
   var savedDbPath = "";

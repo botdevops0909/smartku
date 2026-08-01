@@ -45,7 +45,7 @@ pub fn ensure_installed() -> Result<(), String> {
 /// 설정 도우미 — 사용자 자연어 요청 + 현재 시스템 상태(JSON)를 codex에 주고,
 /// 실행할 안전한 액션 키 목록과 사용자 안내를 JSON으로 받는다.
 /// 허용 액션(앱이 화이트리스트로 실행): install_codex, codex_login, install_wrangler,
-/// goto_markets, goto_settings, open_domeme, connect_chrome. codex 미설치면 Err.
+/// goto_markets, goto_settings, open_domeme. codex 미설치면 Err.
 pub fn plan_setup(
     request: &str,
     status_json: &str,
@@ -65,7 +65,6 @@ pub fn plan_setup(
 - "install_codex": AI(Codex CLI) 자동 설치
 - "codex_login": Codex(ChatGPT) 로그인 — 브라우저가 열립니다
 - "install_wrangler": Cloudflare wrangler 자동 설치
-- "connect_chrome": Chrome 수집 확장 연결 안내로 이동
 - "open_domeme": 도매매 수집 창 열기 (키 입력·검색)
 - "goto_markets": 마켓 계정 연동 화면으로 이동
 - "goto_settings": 설정 화면으로 이동 (키·값 직접 입력이 필요할 때)
@@ -82,16 +81,15 @@ pub fn plan_setup(
     · list                (현재 설정 조회)
   형식: {{"key":"query","label":"텀블러 상품 조회","args":["products","텀블러"]}}
 - "collect_orders": 마켓에서 주문을 수집합니다 (연동 계정 전부)
-- "collect_web": 지금 보고 있는 Chrome 탭의 Amazon 상품(구매대행) 또는 네이버 쇼핑·스마트스토어 상품(리셀)을 수집합니다
 - "collect_best": 네이버 쇼핑베스트(snxbest.naver.com)에서 인기 키워드를 수집합니다 (내부 브라우저, 로그인 불필요). "잘 팔릴 상품·트렌드·인기 키워드" 요청 시 사용
   이후 조회는 query args:["best-keywords"] 로 결과를 봅니다
 - "cmd": 설정을 직접 변경 — args에 명령과 인자를 넣습니다. 사용 가능한 명령:
-    · set-margin <사입|위탁|리셀|구매대행> <퍼센트>   (예: 구매대행 마진 30 → args:["set-margin","구매대행","30"])
+    · set-margin <사입|위탁> <퍼센트>   (예: 위탁 마진 15 → args:["set-margin","위탁","15"])
     · set-fee <delivery_charge|free_ship_over_amount|return_charge|exchange_charge> <숫자,목록>
     · set-domeme-key <키>            (사용자가 채팅에 키를 직접 준 경우만)
     · set-ai <모델> [minimal|low|medium|high]
     · set-service-url <url>
-  값을 바로 바꿀 수 있으면 goto_settings 대신 cmd 액션을 쓰세요. 형식: {{"key":"cmd","label":"구매대행 마진 30%","args":["set-margin","구매대행","30"]}}
+  값을 바로 바꿀 수 있으면 goto_settings 대신 cmd 액션을 쓰세요. 형식: {{"key":"cmd","label":"위탁 마진 15%","args":["set-margin","위탁","15"]}}
 - "batch": 상품을 일괄 변경합니다 (원본상품). 반드시 apply 없이 먼저 제안하면 앱이 미리보기(영향 건수)를 보여주고, 사용자가 확인해야 실제 변경됩니다. args:
     · rename <검색어> <찾을말> <바꿀말>     — 상품명 일괄 치환 (예: "텀블러 이름에서 대용량을 초대용량으로" → ["rename","텀블러","대용량","초대용량"])
     · set-price <검색어> <연산>              — 판매가 (=10000 고정 · +1000 · -500 · *1.1 10%인상 · *0.9 10%인하)
@@ -1064,7 +1062,7 @@ pub fn organize_master(
 3. 썸네일로 가장 적합한 이미지 1장을 고르세요 — 상품이 크고 선명하게 나온 컷 (배너·쿠폰 금지). 마땅한 것이 없으면 null.
 4. 상품명과 상세 텍스트에서 판매 옵션을 추론하세요 (예: 수량 1개/2개/3개, 맛, 사이즈). 명확한 근거가 없으면 빈 배열 [] 로 두세요. 최대 3그룹, 그룹당 최대 10개.
 5. detail_text: 상세 텍스트에서 광고·멤버십·쿠폰 문구를 제거하고 상품 소개만 남긴 HTML(<h3>, <p>, <br>만 사용)로 정리하세요. 원문 텍스트가 없으면 "" 로 두세요. 새 내용을 지어내지 마세요.
-6. name_ko: 새 판매용 상품명을 **반드시** 만드세요 (구매대행·위탁·리셀·사입 전 유형 공통, 빈 값 금지).
+6. name_ko: 새 판매용 상품명을 **반드시** 만드세요 (위탁·사입 전 유형 공통, 빈 값 금지).
    - 원문(공급사 상품명)과 **동일하면 안 됩니다** — 같은 이름으로 재판매하면 검색 중복·차별화 실패로 이어지므로 문구를 재구성해 차별화하세요
    - 외국어(영어·중국어·일본어 등)라면 한국 이커머스 검색에 자연스러운 한국어로 번역 (브랜드명은 통용 표기 유지 가능)
    - 한국어라면 재작성: 핵심 키워드를 앞에, 브랜드·규격·수량은 정확히 보존, 검색에 도움이 되는 단어를 자연스럽게 2~3개 포함, 공급사식 키워드 나열·중복·특수문자 제거, 과장 문구 금지, 100자 이내

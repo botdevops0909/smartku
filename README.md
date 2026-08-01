@@ -27,7 +27,6 @@ AI 비서에게 말로 지시하면 상품 수집·상세페이지 생성·주�
 - [데모](#데모)
 - [무엇을 하는 앱인가](#무엇을-하는-앱인가)
 - [설치](#설치)
-- [Chrome 수집 확장 설치](#chrome-수집-확장-설치)
 - [초기 설정](#초기-설정)
 - [아키텍처](#아키텍처)
 - [테스트](#테스트)
@@ -44,7 +43,7 @@ AI 비서에게 말로 지시하면 상품 수집·상세페이지 생성·주�
 | 영역 | 할 수 있는 일 |
 |---|---|
 | **원본 상품** | 상품 1건을 원본으로 두고 마켓별 이름·가격·카테고리·옵션을 따로 관리 |
-| **마켓 등록** | 스마트스토어·쿠팡에 상품등록 API로 실제 등록, 등록 전 페이로드 미리보기·검증 |
+| **마켓 등록** | 스마트스토어·쿠팡에 상품등록 API로 실제 등록, 등록 전 페이로드 미리보기·검증. 쿠팡은 해외구매대행 등록(AGENT_BUY·통관부호·인보이스) 지원 |
 | **상품 수집** | 마켓에 이미 올라간 상품을 목록·상세로 가져와 원본으로 전환 |
 | **가격·재고** | 마켓별 판매가 조정률, 재고 반영, 판매중지·재개, 실제 마켓 값과 비교 |
 | **주문** | 최근 주문 수집(계정·주문번호 기준 중복 제거), 발주확인·발송처리·반품/취소 조회 |
@@ -52,7 +51,7 @@ AI 비서에게 말로 지시하면 상품 수집·상세페이지 생성·주�
 | **카테고리** | 마켓 카테고리 수집, 네이버↔쿠팡 카테고리 연결표 |
 | **이미지** | 보관함, 자르기·리사이즈·여백 제거, 상세페이지 조립, 공개 URL 발급(선택: 본인 Cloudflare R2) |
 | **AI 비서** | Codex CLI 연동 — 상세페이지 생성, 상품 정리, 일괄 조작 명령(미리보기 후 적용) |
-| **웹 수집** | Chrome 확장으로 아마존·알리바바 등 상품 페이지를 수집(구매대행·위탁 소싱) |
+| **도매매 수집** | 도매매 OpenAPI로 위탁 상품을 검색·가져오기(사입·위탁 소싱) |
 
 **지원 마켓**: 스마트스토어, 쿠팡. (11번가는 코드에 흔적만 남은 지원 종료 상태입니다.)
 
@@ -257,11 +256,6 @@ FUSE 오류가 나면 `sudo apt install libfuse2`를 설치합니다.
 | 환경변수 | 용도 | 기본값 |
 |---|---|---|
 | `SMARTKU_SERVICE_API_URL` | 자체 인증·라이선스 서버를 붙일 때 | 없음(기능 비활성) |
-| `SMARTKU_EXTENSION_ORIGIN` | 자신의 Chrome 확장 ID를 브리지에 허용시킬 때 | 기본 확장 ID |
-
-```bash
-SMARTKU_EXTENSION_ORIGIN="chrome-extension://<내 확장 ID>" npm run build
-```
 
 자동 업데이트 설정은 들어 있지 않습니다. 배포 채널을 운영하려면
 [Tauri 업데이터 문서](https://v2.tauri.app/plugin/updater/)를 보고 서명키와 엔드포인트를 직접 구성하세요.
@@ -283,25 +277,6 @@ SMARTKU_EXTENSION_ORIGIN="chrome-extension://<내 확장 ID>" npm run build
 
 그래도 안 되면 실행한 명령, 전체 오류 메시지, 운영체제와 버전(`rustc --version`, `node --version`)을 적어
 [이슈](https://github.com/johunsang/smartku/issues)로 남겨 주세요.
-
----
-
-## Chrome 수집 확장 설치
-
-아마존·알리바바 등 마켓 API가 없는 사이트에서 상품을 수집할 때 씁니다. 쓰지 않아도 앱의 다른 기능은 모두 동작합니다.
-
-1. Chrome에서 `chrome://extensions` 열기
-2. 오른쪽 위 **개발자 모드** 켜기
-3. **압축해제된 확장 프로그램을 로드** → 이 저장소의 `browser-extension/` 폴더 선택
-4. 앱을 실행하고 **마켓연동 → 🔗 확장 연결 허용** 클릭 (2분간 페어링 창이 열립니다)
-5. 확장 팝업에서 연결 정보를 저장
-
-`manifest.json`의 `key` 필드가 확장 ID를 고정합니다. 자신의 확장으로 쓰려면
-`key`를 지우고 새 ID를 확인한 뒤, 위의 `SMARTKU_EXTENSION_ORIGIN`으로 앱을 다시 빌드하세요.
-그렇지 않으면 브리지가 Origin 불일치로 연결을 거부합니다.
-
-**브리지 보안**: loopback에서만 수신하고, 고정 확장 Origin + 영구 토큰이 모두 맞아야 접속됩니다.
-최초 1회 페어링은 사용자가 앱에서 창을 연 동안에만 승인되고 성사 즉시 닫힙니다.
 
 ---
 
@@ -351,11 +326,9 @@ src-tauri/src/
     coupang.rs              쿠팡 WING 판매자 API (HMAC 서명)
     domeme.rs               도매매(위탁 소싱) OpenAPI
     mod.rs                  마켓 디스패치 + 공통 규칙
-  browser_bridge.rs         Chrome 확장과의 인증된 WebSocket 브리지
   detail_html.rs            상세페이지 HTML 정리·이미지 표준화
   cloudflare.rs             R2/D1 (선택, 본인 계정)
   ai.rs                     Codex CLI 연동
-browser-extension/          Chrome MV3 수집 확장
 test/                       프런트엔드 Node 테스트
 docs/                       기능 명세·API 메모·테스트 인벤토리
 ```
@@ -413,7 +386,6 @@ DB 파일을 그대로 복사하면 백업이 되고, 앱의 **복구본으로 �
 | [`docs/unit-test-inventory.md`](docs/unit-test-inventory.md) | 테스트 ↔ 요구사항 대응표, 커버리지 현황 |
 | [`docs/api-naver.md`](docs/api-naver.md) | 스마트스토어 API 실연동 메모 |
 | [`docs/api-coupang.md`](docs/api-coupang.md) | 쿠팡 API 실연동 메모 |
-| [`docs/browser-bridge.md`](docs/browser-bridge.md) | Chrome 확장 브리지 프로토콜 |
 | [`DESIGN.md`](DESIGN.md) | UI 디자인 규칙 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 개발·기여 방법 |
 
